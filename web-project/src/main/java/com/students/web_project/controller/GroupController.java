@@ -13,6 +13,11 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Контроллер для работы с группами.
+ * Обрабатывает отображение списка, создание, редактирование,
+ * просмотр и удаление групп в рамках конкретного факультета.
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Controller
 @RequestMapping("/faculties/{facultyId}/groups")
@@ -23,7 +28,11 @@ public class GroupController {
     private final FacultyService facultyService;
 
     /**
-     * Список групп по факультету.
+     * Показать список групп, относящихся к факультету.
+     *
+     * @param facultyId идентификатор факультета
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона со списком групп
      */
     @GetMapping
     public String listGroups(@PathVariable Long facultyId, Model model) {
@@ -33,7 +42,11 @@ public class GroupController {
     }
 
     /**
-     * Форма добавления новой группы.
+     * Показать форму добавления новой группы.
+     *
+     * @param facultyId идентификатор факультета
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона формы
      */
     @GetMapping("/new")
     public String showCreateForm(@PathVariable Long facultyId, Model model) {
@@ -46,7 +59,12 @@ public class GroupController {
     }
 
     /**
-     * Форма редактирования группы.
+     * Показать форму редактирования группы.
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона формы
      */
     @GetMapping("/{groupId}/edit")
     public String showEditForm(@PathVariable Long facultyId,
@@ -60,7 +78,13 @@ public class GroupController {
     }
 
     /**
-     * Сохранение группы.
+     * Сохранить группу (создание или редактирование).
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupDTO данные группы из формы
+     * @param bindingResult результат проверки данных
+     * @param model модель для передачи данных в представление
+     * @return перенаправление на список групп или возврат формы при ошибках
      */
     @PostMapping("/save")
     public String saveGroup(@PathVariable Long facultyId,
@@ -80,7 +104,12 @@ public class GroupController {
     }
 
     /**
-     * Просмотр информации о группе.
+     * Показать детальную информацию о группе.
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона просмотра группы
      */
     @GetMapping("/{groupId}")
     public String viewGroup(@PathVariable Long facultyId,
@@ -93,6 +122,10 @@ public class GroupController {
 
     /**
      * Удалить группу.
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @return перенаправление на список групп
      */
     @PostMapping("/{groupId}/delete")
     public String deleteGroup(@PathVariable Long facultyId,

@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Контроллер для работы со студентами.
+ * Обрабатывает операции просмотра, создания, редактирования и удаления студентов
+ * в рамках конкретной группы и факультета.
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Controller
 @RequestMapping("/faculties/{facultyId}/groups/{groupId}/students")
@@ -22,7 +27,12 @@ public class StudentController {
     private final GroupService groupService;
 
     /**
-     * Список студентов группы.
+     * Показать список студентов, относящихся к группе.
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона со списком студентов
      */
     @GetMapping
     public String listStudents(@PathVariable Long facultyId,
@@ -35,7 +45,12 @@ public class StudentController {
     }
 
     /**
-     * Форма добавления нового студента.
+     * Показать форму добавления нового студента.
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона формы
      */
     @GetMapping("/new")
     public String showCreateForm(@PathVariable Long facultyId,
@@ -51,7 +66,13 @@ public class StudentController {
     }
 
     /**
-     * Форма редактирования студента.
+     * Показать форму редактирования данных студента.
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @param studentId идентификатор студента
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона формы
      */
     @GetMapping("/{studentId}/edit")
     public String showEditForm(@PathVariable Long facultyId,
@@ -67,7 +88,14 @@ public class StudentController {
     }
 
     /**
-     * Сохранить студента.
+     * Сохранить данные студента (создание или редактирование).
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @param studentDTO данные студента из формы
+     * @param bindingResult результат проверки данных
+     * @param model модель для передачи данных в представление
+     * @return перенаправление на список студентов или возврат формы при ошибках
      */
     @PostMapping("/save")
     public String saveStudent(@PathVariable Long facultyId,
@@ -98,7 +126,13 @@ public class StudentController {
     }
 
     /**
-     * Просмотр студента.
+     * Показать детальную информацию о студенте.
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @param studentId идентификатор студента
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона просмотра студента
      */
     @GetMapping("/{studentId}")
     public String viewStudent(@PathVariable Long facultyId,
@@ -113,6 +147,11 @@ public class StudentController {
 
     /**
      * Удалить студента.
+     *
+     * @param facultyId идентификатор факультета
+     * @param groupId идентификатор группы
+     * @param studentId идентификатор студента
+     * @return перенаправление на список студентов
      */
     @PostMapping("/{studentId}/delete")
     public String deleteStudent(@PathVariable Long facultyId,

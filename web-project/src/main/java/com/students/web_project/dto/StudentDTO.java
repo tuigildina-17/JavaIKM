@@ -6,8 +6,12 @@ import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 /**
- * DTO для работы со студентами.
- * Дата рождения представлена тремя строками (день, месяц, год).
+ * Объект передачи данных для работы со студентами.
+ * Используется для передачи данных между формами и контроллером.
+ * Дата рождения передается в виде трёх строк (день, месяц, год).
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Data
 @NoArgsConstructor
@@ -15,6 +19,9 @@ import lombok.*;
 @Builder
 public class StudentDTO {
 
+    /**
+     * Идентификатор студента.
+     */
     private Long id;
 
     /**
@@ -62,7 +69,7 @@ public class StudentDTO {
     private String birthYear;
 
     /**
-     * Имя группы (для отображения, не редактируется).
+     * Название группы (для отображения, не редактируется).
      */
     private String groupName;
 }

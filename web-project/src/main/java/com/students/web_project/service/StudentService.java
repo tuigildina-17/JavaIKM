@@ -15,6 +15,11 @@ import java.util.stream.Collectors;
 
 /**
  * Сервис для работы со студентами.
+ * Выполняет операции получения, сохранения, преобразования и удаления данных студентов.
+ * Используется контроллерами и другими сервисами.
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Service
 @RequiredArgsConstructor
@@ -25,7 +30,11 @@ public class StudentService {
     private final GroupService groupService;
 
     /**
-     * Получить список студентов по группе.
+     * Получить список студентов, относящихся к указанной группе.
+     *
+     * @param groupId идентификатор группы
+     * @return список DTO студентов
+     * @throws IllegalArgumentException если группа не найдена
      */
     @Transactional(readOnly = true)
     public List<StudentDTO> getStudentsByGroup(Long groupId) {
@@ -36,7 +45,11 @@ public class StudentService {
     }
 
     /**
-     * Получить студента по id.
+     * Получить студента по его идентификатору.
+     *
+     * @param id идентификатор студента
+     * @return DTO студента
+     * @throws IllegalArgumentException если студент не найден
      */
     @Transactional(readOnly = true)
     public StudentDTO getStudentById(Long id) {
@@ -46,7 +59,12 @@ public class StudentService {
     }
 
     /**
-     * Создать или обновить студента.
+     * Создать нового или обновить существующего студента.
+     *
+     * @param dto данные студента
+     * @return сохранённый студент в виде DTO
+     * @throws IllegalArgumentException если обновляемый студент не найден
+     *                                  или дата рождения некорректна
      */
     public StudentDTO saveStudent(StudentDTO dto) {
         Group group = groupService.getGroupEntity(dto.getGroupId());
@@ -72,18 +90,29 @@ public class StudentService {
     }
 
     /**
-     * Удалить студента по id.
+     * Удалить студента по идентификатору.
+     *
+     * @param id идентификатор студента
      */
     public void deleteStudent(Long id) {
         studentRepository.deleteById(id);
     }
 
+    /**
+     * Преобразовать строку в null, если она пустая или состоит из пробелов.
+     *
+     * @param value строка
+     * @return trimmed строка или null
+     */
     private String nullIfBlank(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     /**
-     * Преобразование сущности в DTO.
+     * Преобразовать сущность студента в DTO.
+     *
+     * @param student сущность студента
+     * @return DTO студента
      */
     private StudentDTO toDto(Student student) {
         LocalDate birthDate = student.getBirthDate();
@@ -106,6 +135,12 @@ public class StudentService {
 
     /**
      * Сконструировать дату рождения из трёх строк.
+     *
+     * @param day строка с днём (2 цифры)
+     * @param month строка с месяцем (2 цифры)
+     * @param year строка с годом (4 цифры)
+     * @return объект LocalDate
+     * @throws IllegalArgumentException если дата некорректна
      */
     private LocalDate parseDate(String day, String month, String year) {
         try {

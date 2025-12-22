@@ -13,6 +13,11 @@ import java.util.stream.Collectors;
 
 /**
  * Сервис для работы с факультетами.
+ * Выполняет операции получения, сохранения, преобразования и удаления данных факультетов.
+ * Используется контроллерами и другими сервисами.
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Service
 @RequiredArgsConstructor
@@ -22,7 +27,9 @@ public class FacultyService {
     private final FacultyRepository facultyRepository;
 
     /**
-     * Получить список всех факультетов с подсчитанными группами и студентами.
+     * Получить список всех факультетов с подсчитанным количеством групп и студентов.
+     *
+     * @return список DTO факультетов
      */
     @Transactional(readOnly = true)
     public List<FacultyDTO> getAllFaculties() {
@@ -32,7 +39,11 @@ public class FacultyService {
     }
 
     /**
-     * Получить факультет по id в виде DTO.
+     * Получить факультет по его идентификатору.
+     *
+     * @param id идентификатор факультета
+     * @return DTO факультета
+     * @throws IllegalArgumentException если факультет не найден
      */
     @Transactional(readOnly = true)
     public FacultyDTO getFacultyById(Long id) {
@@ -42,7 +53,11 @@ public class FacultyService {
     }
 
     /**
-     * Создать или обновить факультет из DTO.
+     * Создать новый или редактировать существующий факультет на основе DTO.
+     *
+     * @param dto данные факультета
+     * @return сохранённый факультет в виде DTO
+     * @throws IllegalArgumentException если обновляемый факультет не найден
      */
     public FacultyDTO saveFaculty(FacultyDTO dto) {
         Faculty faculty;
@@ -63,18 +78,29 @@ public class FacultyService {
     }
 
     /**
-     * Удалить факультет по id.
+     * Удалить факультет по идентификатору.
+     *
+     * @param id идентификатор факультета
      */
     public void deleteFaculty(Long id) {
         facultyRepository.deleteById(id);
     }
 
+    /**
+     * Преобразовать строку в null, если она пустая или состоит из пробелов.
+     *
+     * @param value строка
+     * @return trimmed строка или null
+     */
     private String nullIfBlank(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     /**
-     * Преобразование сущности в DTO с подсчётом количества групп и студентов.
+     * Преобразовать сущность факультета в DTO с подсчётом количества групп и студентов.
+     *
+     * @param faculty сущность факультета
+     * @return DTO факультета
      */
     private FacultyDTO toDtoWithCounts(Faculty faculty) {
         long groupCount = faculty.getGroups().size();
@@ -94,7 +120,12 @@ public class FacultyService {
     }
 
     /**
-     * Найти сущность факультета по id (для внутренних вызовов).
+     * Получить сущность факультета по id.
+     * Используется другими сервисами.
+     *
+     * @param id идентификатор факультета
+     * @return сущность факультета
+     * @throws IllegalArgumentException если факультет не найден
      */
     @Transactional(readOnly = true)
     public Faculty getFacultyEntity(Long id) {

@@ -4,14 +4,20 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * Контроллер для главной страницы.
- * Перенаправляет на список факультетов.
+ * Контроллер для главной страницы приложения.
+ * Перенаправляет пользователя на список факультетов.
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Controller
 public class HomeController {
 
     /**
-     * Корневой URL перенаправляется на страницу факультетов.
+     * Обработка корневого URL.
+     * Перенаправляет на страницу со списком факультетов.
+     *
+     * @return строка перенаправления
      */
     @GetMapping("/")
     public String home() {

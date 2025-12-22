@@ -11,6 +11,11 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Контроллер для работы с факультетами.
+ * Обрабатывает отображение списка, создание, редактирование,
+ * просмотр и удаление факультетов.
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Controller
 @RequestMapping("/faculties")
@@ -20,7 +25,10 @@ public class FacultyController {
     private final FacultyService facultyService;
 
     /**
-     * Показать список факультетов.
+     * Показать список всех факультетов.
+     *
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона со списком факультетов
      */
     @GetMapping
     public String listFaculties(Model model) {
@@ -30,6 +38,9 @@ public class FacultyController {
 
     /**
      * Показать форму добавления нового факультета.
+     *
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона формы
      */
     @GetMapping("/new")
     public String showCreateForm(Model model) {
@@ -39,7 +50,11 @@ public class FacultyController {
     }
 
     /**
-     * Показать форму редактирования факультета.
+     * Показать форму редактирования существующего факультета.
+     *
+     * @param id идентификатор факультета
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона формы
      */
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable Long id, Model model) {
@@ -51,6 +66,11 @@ public class FacultyController {
 
     /**
      * Сохранить факультет (создание или редактирование).
+     *
+     * @param facultyDTO данные факультета из формы
+     * @param bindingResult результат проверки данных
+     * @param model модель для передачи данных в представление
+     * @return перенаправление на список факультетов или возврат формы при ошибках
      */
     @PostMapping("/save")
     public String saveFaculty(@ModelAttribute("faculty") @Valid FacultyDTO facultyDTO,
@@ -66,6 +86,10 @@ public class FacultyController {
 
     /**
      * Показать детальную информацию о факультете.
+     *
+     * @param id идентификатор факультета
+     * @param model модель для передачи данных в представление
+     * @return имя HTML-шаблона просмотра факультета
      */
     @GetMapping("/{id}")
     public String viewFaculty(@PathVariable Long id, Model model) {
@@ -76,6 +100,9 @@ public class FacultyController {
 
     /**
      * Удалить факультет.
+     *
+     * @param id идентификатор факультета
+     * @return перенаправление на список факультетов
      */
     @PostMapping("/{id}/delete")
     public String deleteFaculty(@PathVariable Long id) {

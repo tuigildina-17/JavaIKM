@@ -6,7 +6,12 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 /**
- * DTO для работы с группами в веб-слое.
+ * Объект передачи данных для работы с группами.
+ * Используется для отображения и редактирования данных группы в веб-слое.
+ * Содержит как основные поля, так и вычисляемые значения.
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Data
 @NoArgsConstructor
@@ -14,6 +19,9 @@ import lombok.*;
 @Builder
 public class GroupDTO {
 
+    /**
+     * Идентификатор группы.
+     */
     private Long id;
 
     /**

@@ -12,7 +12,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Сервис для работы с группами.
+ * Сервис для работы с учебными группами.
+ * Выполняет операции получения, сохранения, преобразования и удаления данных групп.
+ * Используется контроллерами и другими сервисами.
+ *
+ * @author Туйгильдина Динара
+ * @version 1.0
  */
 @Service
 @RequiredArgsConstructor
@@ -23,7 +28,11 @@ public class GroupService {
     private final FacultyService facultyService;
 
     /**
-     * Получить список групп по факультету.
+     * Получить список групп, относящихся к факультету.
+     *
+     * @param facultyId идентификатор факультета
+     * @return список DTO групп
+     * @throws IllegalArgumentException если факультет не найден
      */
     @Transactional(readOnly = true)
     public List<GroupDTO> getGroupsByFaculty(Long facultyId) {
@@ -34,7 +43,11 @@ public class GroupService {
     }
 
     /**
-     * Получить группу по id.
+     * Получить группу по её идентификатору.
+     *
+     * @param id идентификатор группы
+     * @return DTO группы
+     * @throws IllegalArgumentException если группа не найдена
      */
     @Transactional(readOnly = true)
     public GroupDTO getGroupById(Long id) {
@@ -44,7 +57,11 @@ public class GroupService {
     }
 
     /**
-     * Создать или обновить группу.
+     * Создать новую или редактировать существующую группу.
+     *
+     * @param dto данные группы
+     * @return сохранённая группа в виде DTO
+     * @throws IllegalArgumentException если обновляемая группа не найдена
      */
     public GroupDTO saveGroup(GroupDTO dto) {
         Faculty faculty = facultyService.getFacultyEntity(dto.getFacultyId());
@@ -74,18 +91,29 @@ public class GroupService {
     }
 
     /**
-     * Удалить группу по id.
+     * Удалить группу по идентификатору.
+     *
+     * @param id идентификатор группы
      */
     public void deleteGroup(Long id) {
         groupRepository.deleteById(id);
     }
 
+    /**
+     * Преобразовать строку в null, если она пустая или состоит из пробелов.
+     *
+     * @param value строка
+     * @return trimmed строка или null
+     */
     private String nullIfBlank(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     /**
-     * Преобразование сущности группы в DTO с подсчётом количества студентов.
+     * Преобразовать сущность группы в DTO с подсчётом количества студентов.
+     *
+     * @param group сущность группы
+     * @return DTO группы
      */
     private GroupDTO toDtoWithCounts(Group group) {
         long studentCount = group.getStudents().size();
@@ -107,6 +135,11 @@ public class GroupService {
 
     /**
      * Получить сущность группы по id.
+     * Используется другими сервисами.
+     *
+     * @param id идентификатор группы
+     * @return сущность группы
+     * @throws IllegalArgumentException если группа не найдена
      */
     @Transactional(readOnly = true)
     public Group getGroupEntity(Long id) {
