@@ -1,0 +1,120 @@
+package com.students.web_project.service;
+
+import com.students.web_project.dto.StudentDTO;
+import com.students.web_project.entity.Group;
+import com.students.web_project.entity.Student;
+import com.students.web_project.repository.StudentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Сервис для работы со студентами.
+ */
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class StudentService {
+
+    private final StudentRepository studentRepository;
+    private final GroupService groupService;
+
+    /**
+     * Получить список студентов по группе.
+     */
+    @Transactional(readOnly = true)
+    public List<StudentDTO> getStudentsByGroup(Long groupId) {
+        Group group = groupService.getGroupEntity(groupId);
+        return studentRepository.findByGroup(group).stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Получить студента по id.
+     */
+    @Transactional(readOnly = true)
+    public StudentDTO getStudentById(Long id) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Студент не найден, id=" + id));
+        return toDto(student);
+    }
+
+    /**
+     * Создать или обновить студента.
+     */
+    public StudentDTO saveStudent(StudentDTO dto) {
+        Group group = groupService.getGroupEntity(dto.getGroupId());
+
+        Student student;
+        if (dto.getId() != null) {
+            student = studentRepository.findById(dto.getId())
+                    .orElseThrow(() -> new IllegalArgumentException("Студент не найден, id=" + dto.getId()));
+        } else {
+            student = new Student();
+            student.setGroup(group);
+        }
+
+        student.setLastName(dto.getLastName().trim());
+        student.setFirstName(dto.getFirstName().trim());
+        student.setMiddleName(nullIfBlank(dto.getMiddleName()));
+
+        LocalDate birthDate = parseDate(dto.getBirthDay(), dto.getBirthMonth(), dto.getBirthYear());
+        student.setBirthDate(birthDate);
+
+        Student saved = studentRepository.save(student);
+        return toDto(saved);
+    }
+
+    /**
+     * Удалить студента по id.
+     */
+    public void deleteStudent(Long id) {
+        studentRepository.deleteById(id);
+    }
+
+    private String nullIfBlank(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
+    }
+
+    /**
+     * Преобразование сущности в DTO.
+     */
+    private StudentDTO toDto(Student student) {
+        LocalDate birthDate = student.getBirthDate();
+        String day = String.format("%02d", birthDate.getDayOfMonth());
+        String month = String.format("%02d", birthDate.getMonthValue());
+        String year = String.format("%04d", birthDate.getYear());
+
+        return StudentDTO.builder()
+                .id(student.getId())
+                .groupId(student.getGroup().getId())
+                .groupName(student.getGroup().getName())
+                .lastName(student.getLastName())
+                .firstName(student.getFirstName())
+                .middleName(student.getMiddleName())
+                .birthDay(day)
+                .birthMonth(month)
+                .birthYear(year)
+                .build();
+    }
+
+    /**
+     * Сконструировать дату рождения из трёх строк.
+     */
+    private LocalDate parseDate(String day, String month, String year) {
+        try {
+            int d = Integer.parseInt(day);
+            int m = Integer.parseInt(month);
+            int y = Integer.parseInt(year);
+            return LocalDate.of(y, m, d);
+        } catch (NumberFormatException | DateTimeException ex) {
+            throw new IllegalArgumentException("Некорректная дата рождения");
+        }
+    }
+}
